@@ -41,4 +41,4 @@ convention = "google"
 "practice/**/test_*.py" = ["D"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "practice"]
+pythonpath = ["src", "practice"]
