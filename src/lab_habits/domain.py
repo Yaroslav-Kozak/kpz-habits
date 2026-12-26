@@ -1,0 +1,103 @@
+"""Модель предметної області: трекер звичок, відмітки та підрахунок серій."""
+
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+MIN_NAME_LENGTH = 1
+MAX_NAME_LENGTH = 60
+
+
+@dataclass
+class Habit:
+    """Корисна звичка, яку відстежує користувач."""
+
+    name: str
+    created_on: date
+    id: int | None = None
+
+
+@dataclass
+class Check:
+    """Щоденна відмітка про виконання звички."""
+
+    habit_id: int
+    day: date
+    id: int | None = None
+
+
+def is_valid_habit_name(name: str) -> bool:
+    """Перевіряє, що назва звички має довжину від 1 до 60 символів.
+
+    Args:
+        name: Назва звички.
+
+    Returns:
+        True, якщо очищена від крайніх пробілів назва відповідає обмеженню довжини.
+    """
+    return MIN_NAME_LENGTH <= len(name.strip()) <= MAX_NAME_LENGTH
+
+
+def is_valid_check_day(habit: Habit, day: date, today: date | None = None) -> bool:
+    """Перевіряє, чи день відмітки не в майбутньому і не до створення звички.
+
+    Бізнес-правило 2: дата відмітки має бути в межах від дати створення
+    звички до поточної дати включно.
+
+    Args:
+        habit: Звичка, для якої ставиться відмітка.
+        day: Дата відмітки.
+        today: Поточна дата (за замовчуванням date.today()).
+
+    Returns:
+        True, якщо дата не раніша за created_on і не пізніша за сьогодні.
+    """
+    current_day = today or date.today()
+    return habit.created_on <= day <= current_day
+
+
+def can_add_check(checks: list[Check], day: date) -> bool:
+    """Перевіряє бізнес-правило 1: одна відмітка на звичку на день.
+
+    Args:
+        checks: Усі існуючі відмітки для цієї звички.
+        day: Дата, на яку планується додати відмітку.
+
+    Returns:
+        True, якщо на вказану дату ще немає відмітки.
+    """
+    return not any(check.day == day for check in checks)
+
+
+def calculate_streak(checks: list[Check], today: date | None = None) -> int:
+    """Обчислює поточну серію (бізнес-правило 3).
+
+    Серія — кількість днів поспіль із відмітками, що закінчується сьогодні
+    або вчора; інакше серія дорівнює 0.
+
+    Args:
+        checks: Усі відмітки для конкретної звички.
+        today: Поточна дата (за замовчуванням date.today()).
+
+    Returns:
+        Кількість днів поспіль у поточній серії.
+    """
+    if not checks:
+        return 0
+
+    current_day = today or date.today()
+    checked_days = {check.day for check in checks}
+
+    if current_day in checked_days:
+        end_day = current_day
+    elif (current_day - timedelta(days=1)) in checked_days:
+        end_day = current_day - timedelta(days=1)
+    else:
+        return 0
+
+    streak = 0
+    cursor = end_day
+    while cursor in checked_days:
+        streak += 1
+        cursor -= timedelta(days=1)
+
+    return streak
