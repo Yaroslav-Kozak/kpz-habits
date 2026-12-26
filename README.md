@@ -33,6 +33,17 @@ python scripts/check_env.py
 
 Python 3.12, FastAPI, SQLAlchemy, pytest, Ruff, GitHub Actions, Docker.
 
+## Розроблення
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+ruff check
+ruff format --check
+```
+
 ## Автор
 
 Козак Ярослав, група 33-ІП
