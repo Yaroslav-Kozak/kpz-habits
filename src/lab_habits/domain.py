@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 MIN_NAME_LENGTH = 1
 MAX_NAME_LENGTH = 60
+DAY_STEP = timedelta(days=1)
 
 
 @dataclass
@@ -23,6 +24,11 @@ class Check:
     habit_id: int
     day: date
     id: int | None = None
+
+
+def _resolve_today(today: date | None) -> date:
+    """Повертає задану поточну дату або сьогоднішню дату системи."""
+    return today if today is not None else date.today()
 
 
 def is_valid_habit_name(name: str) -> bool:
@@ -51,7 +57,7 @@ def is_valid_check_day(habit: Habit, day: date, today: date | None = None) -> bo
     Returns:
         True, якщо дата не раніша за created_on і не пізніша за сьогодні.
     """
-    current_day = today or date.today()
+    current_day = _resolve_today(today)
     return habit.created_on <= day <= current_day
 
 
@@ -84,20 +90,21 @@ def calculate_streak(checks: list[Check], today: date | None = None) -> int:
     if not checks:
         return 0
 
-    current_day = today or date.today()
+    current_day = _resolve_today(today)
+    yesterday = current_day - DAY_STEP
     checked_days = {check.day for check in checks}
 
     if current_day in checked_days:
         end_day = current_day
-    elif (current_day - timedelta(days=1)) in checked_days:
-        end_day = current_day - timedelta(days=1)
+    elif yesterday in checked_days:
+        end_day = yesterday
     else:
         return 0
 
-    streak = 0
-    cursor = end_day
-    while cursor in checked_days:
-        streak += 1
-        cursor -= timedelta(days=1)
+    streak_days = 0
+    current_check_day = end_day
+    while current_check_day in checked_days:
+        streak_days += 1
+        current_check_day -= DAY_STEP
 
-    return streak
+    return streak_days
