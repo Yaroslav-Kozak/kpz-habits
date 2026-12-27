@@ -6,6 +6,7 @@
 
 import pytest
 import workshop
+from workshop import Client, Order, Part, ServiceKind
 
 SSD = ("SSD 1 ТБ", 2400.0)
 SCREEN = ("Матриця 15.6", 3600.0)
@@ -15,15 +16,13 @@ SCREEN = ("Матриця 15.6", 3600.0)
 
 
 def make_order(kind=2, hours=2, parts=(), urgent=False, days=0):
-    return workshop.Order(
-        "Олена Коваль",
-        "+380501112233",
-        "olena@example.com",
-        kind,
-        hours,
-        list(parts),
-        urgent,
-        days,
+    return Order(
+        client=Client("Олена Коваль", "+380501112233", "olena@example.com"),
+        kind=ServiceKind(kind),
+        hours=hours,
+        parts=[Part(name, price) for name, price in parts],
+        is_urgent=urgent,
+        storage_days=days,
     )
 
 
