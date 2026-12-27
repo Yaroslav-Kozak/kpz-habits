@@ -30,11 +30,15 @@ select = [
     "B",   # flake8-bugbear: типові пастки
     "UP",  # pyupgrade: сучасний синтаксис Python
     "D",   # pydocstyle: рядки документації (PEP 257)
+    "C90", # mccabe: цикломатична складність
 ]
 ignore = ["D107"]  # параметри __init__ описуємо в рядку документації класу
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
